@@ -1,13 +1,11 @@
-numpy
-pandas
-scipy
-scikit-learn
-imbalanced-learn
-matplotlib
-joblib
+# Phiên bản của lần chạy làm chuẩn (Python 3.14.3), lấy từ artifacts/cost_sensitive/run_metadata.json.
+# Khác phiên bản có thể cho kết quả khác (ví dụ Random Forest).
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.8.0
+matplotlib==3.10.9
+joblib==1.5.3
+threadpoolctl
 jupyter
 streamlit
-
-# Tuỳ chọn, chưa dùng: xgboost, shap
-
-# TODO: ghim phiên bản sau khi chạy ổn

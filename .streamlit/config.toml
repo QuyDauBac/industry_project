@@ -1,0 +1,9 @@
+# Giao diện dashboard: nền sáng, độ tương phản cao (theo góp ý của giảng viên).
+# Streamlit đọc file này khi chạy `streamlit run app/dashboard.py` từ thư mục gốc dự án.
+[theme]
+base = "light"
+primaryColor = "#0B3D91"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#E8EDF3"
+textColor = "#0D1117"
+font = "sans serif"

@@ -16,16 +16,13 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.feature_selection import SelectKBest, VarianceThreshold, f_classif
-from sklearn.impute import SimpleImputer
+from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from secom_preprocessing import MissingRateSelector
-from secom_utils import MISSING_THRESHOLD, evaluate_classifier
+from secom_utils import evaluate_classifier, make_preprocessing_steps
 
 
 @dataclass(frozen=True)
@@ -97,11 +94,9 @@ def build_pipeline(candidate: CandidateSpec, seed: int = 42) -> Pipeline:
         )
     else:
         raise ValueError(f"Unsupported family: {candidate.family}")
+    # Bốn bước tiền xử lý lấy từ hàm dùng chung (chưa fit), rồi nối chọn đặc trưng và mô hình.
     return Pipeline([
-        ("missing_rate", MissingRateSelector(threshold=MISSING_THRESHOLD)),
-        ("imputer", SimpleImputer(strategy="median")),
-        ("constant", VarianceThreshold(threshold=0.0)),
-        ("scaler", StandardScaler()),
+        *make_preprocessing_steps(),
         ("select", SelectKBest(score_func=f_classif, k=k)),
         ("model", classifier),
     ])

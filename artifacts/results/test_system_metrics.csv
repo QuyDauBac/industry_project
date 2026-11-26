@@ -1,15 +1,17 @@
-Mức,Chỉ số,Giá trị,Ghi chú
+﻿Mức,Chỉ số,Giá trị,Ghi chú
 System,FPR,0.08873720136518772,26/293 Pass bị cảnh báo nhầm
-System,FNR,0.6190476190476191,13/21 Fail bị bỏ sót
-System,Tỷ lệ cảnh báo,0.10828025477707007,34/314 quan sát bị gắn cờ
-System,Cảnh báo trên 1.000 quan sát,108.28025477707007,ngoại suy theo tỷ lệ test
+System,FNR,0.6666666666666666,14/21 Fail bị bỏ sót
+System,Tỷ lệ cảnh báo,0.10509554140127389,33/314 quan sát bị gắn cờ
+System,Cảnh báo trên 1.000 quan sát,105.09554140127389,ngoại suy theo tỷ lệ test
 System,Cảnh báo giả trên 1.000 quan sát,82.80254777070063,ngoại suy theo tỷ lệ test
-System,"Latency median, một quan sát (ms)",27.838400041218847,"100 lần, toàn pipeline từ 590 cột thô; không tính nạp joblib"
-System,Latency batch (ms/quan sát),0.0900280254798093,dự đoán cả test một lần
-System,"Latency median, một quan sát, n_jobs=1 (ms)",5.5060500162653625,"bản sao model, chỉ đổi cách suy luận, điểm số không đổi"
-System,Thời gian train model cuối (giây),0.20913630002178252,"một lần refit trên train, đọc từ decision_config.json"
-System,Kích thước model cuối (KB),2604.7294921875,model_final.joblib
-Industrial,Fail có thể được chặn (TP),8.0,"8/21 Fail, nếu mọi cảnh báo được kiểm tra và xác nhận đúng; quy đổi 25.5 trên 1.000 quan sát"
-Industrial,Fail lọt (FN),13.0,13/21 Fail; quy đổi 41.4 trên 1.000 quan sát
-Industrial,Pass cần kiểm tra thêm (FP),26.0,26/293 Pass; quy đổi 82.8 trên 1.000 quan sát
-Industrial,Tải kiểm tra (TP + FP),34.0,34/314 quan sát; quy đổi 108.3 trên 1.000 quan sát
+System,"Latency median, một quan sát (ms)",10.188250000283006,"100 lần, toàn pipeline từ 590 cột thô; không tính nạp joblib"
+System,Latency batch (ms/quan sát),0.046752547767108965,dự đoán cả test một lần
+System,Thời gian train (giây),0.5147130000004836,"một lần fit bản sao trên train, chỉ để bấm giờ"
+System,Kích thước model (KB),635.892578125,rf_k80_d5_leaf5.joblib
+Industrial,Fail có thể được chặn (TP),7.0,"7/21 Fail, nếu kỹ sư kiểm tra và xác nhận đúng; quy đổi 22.3 trên 1.000 quan sát"
+Industrial,Fail lọt (FN),14.0,14/21 Fail; quy đổi 44.6 trên 1.000 quan sát
+Industrial,Pass bị giữ lại kiểm tra (FP),26.0,26/293 Pass; quy đổi 82.8 trên 1.000 quan sát
+Industrial,Tải kiểm tra của kỹ sư (TP + FP),33.0,33/314 quan sát; quy đổi 105.1 trên 1.000 quan sát
+Industrial,Tổng chi phí giả định (FP + 10·FN),166.0,đơn vị tương đối trên 314 quan sát; không phải tiền
+Industrial,EMC giả định,0.5286624203821656,(FP + 10·FN) / N
+Industrial,Chênh lệch chi phí so với mốc tốt nhất không dùng mô hình (%),-20.952380952380953,âm = policy rẻ hơn; chỉ đúng trong giả định

@@ -5,64 +5,78 @@ Dataset SECOM: 1567 mẫu, 590 đặc trưng, nhãn Pass/Fail, có timestamp. B�
 
 Mỗi notebook ứng với một giai đoạn của lifecycle 8 bước (Problem Definition → Data Understanding → Data Preparation → Method Selection → Model Development → Evaluation → Deployment → Monitoring and Improvement). Notebook sau nạp lại kết quả notebook trước đã lưu trong `artifacts/`, không import notebook khác.
 
-## Quyết định và kết quả mới nhất — 15/11/2026
+## Quyết định đã chốt — 16/11/2026
 
-- **Dành cho người viết báo cáo:** [Hướng đi và kết quả chốt theo EMC](report/ket_luan_chi_phi_emc_r10.md).
-- Quy trình: dự đoán Fail thì loại ngay; chi phí giả định **TN = TP = 0, FP = 1, FN = 10**; tối ưu `(FP + 10 × FN) / N`.
-- [Notebook 03b](03b_cost_sensitive_modeling.ipynb), mục **10.1**, trình bày cách tìm ngưỡng bằng vòng lặp và OOF thật. Policy cuối là RF, ngưỡng **0,344288**; điểm đánh giá quy trình bằng nested CV là **0,555467**, khác điểm OOF dùng để lựa chọn.
-- [Quy ước đã chốt](QUY_UOC_CHI_PHI_DA_CHOT.md) và [hướng dẫn chạy/đọc 03b](HUONG_DAN_03B_COST_SENSITIVE.md).
-- [03c](03c_xgb_l1_rf_five_seeds.ipynb) giữ kết quả thử nghiệm trước. Thử nghiệm ba mô hình với tiêu chí EMC mới và nested CV **chưa chạy**.
-
-Các nội dung cấu trúc và lifecycle bên dưới mô tả tổ chức chung của đồ án.
+- **Quy trình vận hành:** mô hình chỉ **cảnh báo**; mọi sản phẩm bị cảnh báo đều do **kỹ sư kiểm tra và xác nhận** trước khi có hành động. Hệ thống không tự loại sản phẩm.
+- **Chi phí giả định** (đơn vị tương đối, không phải số liệu doanh nghiệp): **TN = TP = 0, FP = 1, FN = 10**; tối ưu `EMC = (FP + 10 × FN) / N`. Kịch bản `emc_r10` trong notebook 03. Xem [quy ước chi phí](docs/QUY_UOC_CHI_PHI_DA_CHOT.md).
+- **Policy cuối:** Random Forest `rf_k80_d5_leaf5`, ngưỡng **0,367985**. Điểm đánh giá quy trình bằng nested CV: **EMC = 0,590583**; điểm OOF dùng để lựa chọn: 0,506784. Số liệu chi tiết: [report/ket_luan_chi_phi_emc_r10.md](report/ket_luan_chi_phi_emc_r10.md).
+- **Feature engineering:** thử ba bước (missing indicator, biến đổi cột lệch, gộp cột tương quan) dưới dạng ablation trên CV của train ở notebook 04; chỉ đưa vào pipeline nếu vượt quy tắc đặt trước.
+- **Pipeline tiền xử lý:** định nghĩa một lần trong `secom_utils.make_preprocessing_steps`; notebook 02, pipeline mô hình (03) và ablation (04) đều gọi hàm này.
+- **Bộ số chuẩn:** lần chạy bằng Python 3.14.3, scikit-learn 1.8.0 (xem `artifacts/cost_sensitive/run_metadata.json`). Khác phiên bản thư viện có thể cho số khác.
 
 ## Cấu trúc thư mục
 
 ```
-industry4ai-secom/
-├── data/secom/          # đặt secom.data và secom_labels.data (không đưa lên git)
-├── artifacts/           # pipeline, model, ngưỡng do notebook lưu
-│   └── results/         # bảng kết quả .csv
-├── figures/             # hình chèn vào báo cáo
-├── report/              # báo cáo
-├── slides/              # slide
-├── app/
-│   └── dashboard.py     # dashboard hỗ trợ quyết định
+industry_project/
+├── data/secom/                    # secom.data, secom_labels.data (có trong repo)
+├── artifacts/
+│   ├── cost_sensitive/            # policy, mô hình, bảng nested CV của notebook 03
+│   └── results/                   # bảng kết quả .csv của notebook 04, 05, 06, 07
+├── figures/                       # hình chèn vào báo cáo (fig_<số notebook>_*.png)
+├── docs/                          # quy ước chi phí, hướng dẫn notebook 03
+├── report/                        # ghi chép kết quả để viết báo cáo
+├── slides/                        # slide
+├── app/dashboard.py               # dashboard hỗ trợ quyết định (Streamlit)
+├── tests/                         # kiểm tra hàm chọn ngưỡng
 ├── 01_eda_3B.ipynb
 ├── 02_preprocessing.ipynb
 ├── 03_modeling.ipynb
-├── 04_evaluation.ipynb
-├── 05_deployment_demo.ipynb
-├── 06_reliability_monitoring.ipynb
-├── secom_utils.py
-├── secom_preprocessing.py   # file của giảng viên, tự copy vào (xem bên dưới)
+├── 04_feature_engineering.ipynb
+├── 05_evaluation.ipynb
+├── 06_deployment_demo.ipynb
+├── 07_reliability_monitoring.ipynb
+├── secom_utils.py                 # nạp dữ liệu, chia train/test, pipeline tiền xử lý chung, chỉ số đánh giá
+├── secom_preprocessing.py         # file của giảng viên (MissingRateSelector), không sửa
+├── secom_cost_sensitive.py        # pipeline mô hình, chọn ngưỡng theo chi phí, nested CV (03)
+├── secom_feature_engineering.py   # các bước feature engineering (04)
+├── secom_decision.py              # nạp policy, risk score, khuyến nghị (05, 06, 07, dashboard)
 ├── requirements.txt
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-## Notebook → lifecycle → bài lab → chương báo cáo
+## Notebook → lifecycle → chương báo cáo
+
+Chương báo cáo theo cấu trúc 8 chương trong "Yêu cầu Đồ án cuối kỳ".
 
 | Notebook | Bước lifecycle | Bài lab của thầy | Chương báo cáo |
 |---|---|---|---|
-| `01_eda_3B.ipynb` | 1. Problem Definition, 2. Data Understanding | Lab 01 | TODO (dự kiến chương 2–3) |
-| `02_preprocessing.ipynb` | 3. Data Preparation | Lab 02 | TODO (dự kiến chương 4) |
-| `03_modeling.ipynb` | 4. Method Selection, 5. Model Development | Lab 03, Lab 06 | TODO (dự kiến chương 5–6) |
-| `04_evaluation.ipynb` | 6. Evaluation | Lab 03, Lab 06 | TODO (dự kiến chương 7) |
-| `05_deployment_demo.ipynb` | 7. Deployment | Phần mới theo đề | TODO (dự kiến chương 8) |
-| `06_reliability_monitoring.ipynb` | 8. Monitoring and Improvement | Phần mới theo đề | TODO (dự kiến chương 9) |
-
-Cột "Chương báo cáo" cần đối chiếu lại với mục lục báo cáo thực tế.
+| `01_eda_3B.ipynb` | 1. Problem Definition, 2. Data Understanding | Lab 01 | Chương 1, Chương 2 |
+| `02_preprocessing.ipynb` | 3. Data Preparation | Lab 02 | Chương 4 (Preprocessing) |
+| `03_modeling.ipynb` | 4. Method Selection, 5. Model Development | Lab 03, Lab 06 | Chương 3 (Method selection), Chương 4 (Models, Training) |
+| `04_feature_engineering.ipynb` | 3. Data Preparation (feature engineering, kiểm chứng trên mô hình đã chọn) | Nhóm bổ sung | Chương 4 (Feature engineering) |
+| `05_evaluation.ipynb` | 6. Evaluation | Lab 03, Lab 06 | Chương 5 |
+| `06_deployment_demo.ipynb` + `app/dashboard.py` | 7. Deployment | Phần mới theo đề | Chương 3 (System architecture), Chương 6 |
+| `07_reliability_monitoring.ipynb` | 8. Monitoring and Improvement | Phần mới theo đề | Chương 7 |
 
 ## Thứ tự chạy
 
-`01 → 02 → 03 → 04 → 05 → 06`
+`01 → 02 → 03 → 04 → 05 → 06 → 07`, sau đó dashboard.
 
-Chạy đúng thứ tự vì notebook sau đọc file do notebook trước lưu trong `artifacts/`. Dashboard (`app/dashboard.py`) chạy sau 05.
+- 04 chạy sau 03 vì ablation feature engineering thử trên đúng cấu hình mô hình mà 03 đã chọn.
+- 04, 05, 06, 07 và dashboard đọc policy `emc_r10 / cost_selected` trong `artifacts/cost_sensitive/` (do 03 lưu).
+- 06 và 07 đọc thêm các bảng của 05 trong `artifacts/results/`.
 
-## Đặt dữ liệu và file của giảng viên
+Chạy dashboard từ thư mục gốc:
 
-1. Đặt `secom.data` và `secom_labels.data` vào `data/secom/`.
-2. Copy `secom_preprocessing.py` (file của giảng viên, chứa `MissingRateSelector`) vào thư mục gốc, cùng cấp với `secom_utils.py`. Không sửa file này.
+```bash
+streamlit run app/dashboard.py
+```
+
+Chạy kiểm tra hàm chọn ngưỡng:
+
+```bash
+python -m unittest tests.test_cost_sensitive_threshold
+```
 
 ## Tạo môi trường
 

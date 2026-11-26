@@ -1,4 +1,4 @@
-"""Regression checks for the readable threshold search used by notebook 03b."""
+"""Regression checks for the readable threshold search used by notebook 03."""
 
 from pathlib import Path
 import sys

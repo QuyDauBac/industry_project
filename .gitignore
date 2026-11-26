@@ -21,9 +21,9 @@ env/
 .DS_Store
 Thumbs.db
 
-# Dữ liệu SECOM (người dùng tự đặt vào)
-data/secom/*.data
-
 # Artifact (giữ .gitkeep)
 artifacts/*.joblib
 !artifacts/.gitkeep
+
+Claude outputs/
+.pytest_cache/

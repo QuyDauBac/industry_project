@@ -1,0 +1,622 @@
+{
+  "costs_are_assumptions": true,
+  "cost_unit": "relative_unit_not_currency",
+  "timestamp_used_as_feature": false,
+  "holdout_used_for_tuning_or_evaluation": false,
+  "score_is_calibrated_probability": false,
+  "selection_statistics_are_unbiased": false,
+  "cost_formula": "(tp_cost*TP + fp_cost*FP + fn_cost*FN + tn_cost*TN) / N",
+  "tie_rule": "lowest cost, fewest inspections, highest threshold, candidate ID",
+  "review_assumption": "Every flagged product is reviewed; review detects Fail. Miss cost is expected residual cost at this decision step.",
+  "scenarios": [
+    {
+      "name": "review_r5",
+      "fp_cost": 1.0,
+      "fn_cost": 5.0,
+      "tp_cost": 1.0,
+      "tn_cost": 0.0,
+      "family": "review_all_alerts"
+    },
+    {
+      "name": "review_r10",
+      "fp_cost": 1.0,
+      "fn_cost": 10.0,
+      "tp_cost": 1.0,
+      "tn_cost": 0.0,
+      "family": "review_all_alerts"
+    },
+    {
+      "name": "review_r20",
+      "fp_cost": 1.0,
+      "fn_cost": 20.0,
+      "tp_cost": 1.0,
+      "tn_cost": 0.0,
+      "family": "review_all_alerts"
+    },
+    {
+      "name": "emc_r5",
+      "fp_cost": 1.0,
+      "fn_cost": 5.0,
+      "tp_cost": 0.0,
+      "tn_cost": 0.0,
+      "family": "misclassification"
+    },
+    {
+      "name": "emc_r10",
+      "fp_cost": 1.0,
+      "fn_cost": 10.0,
+      "tp_cost": 0.0,
+      "tn_cost": 0.0,
+      "family": "misclassification"
+    },
+    {
+      "name": "emc_r20",
+      "fp_cost": 1.0,
+      "fn_cost": 20.0,
+      "tp_cost": 0.0,
+      "tn_cost": 0.0,
+      "family": "misclassification"
+    }
+  ],
+  "policies": [
+    {
+      "scenario": "review_r5",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "LR",
+      "selected_family": "LR",
+      "selected_candidate": "lr_k40_c1",
+      "threshold": 0.841846793143043,
+      "params": {
+        "C": 1.0,
+        "k": 40
+      },
+      "model_path": "models/lr_k40_c1.joblib"
+    },
+    {
+      "scenario": "review_r5",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "RF",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_dNone_leaf1",
+      "threshold": 0.225,
+      "params": {
+        "k": 80,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_dNone_leaf1.joblib"
+    },
+    {
+      "scenario": "review_r5",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "cost_selected",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_dNone_leaf1",
+      "threshold": 0.225,
+      "params": {
+        "k": 80,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_dNone_leaf1.joblib"
+    },
+    {
+      "scenario": "review_r10",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "LR",
+      "selected_family": "LR",
+      "selected_candidate": "lr_k40_c10",
+      "threshold": 0.6238428835864602,
+      "params": {
+        "C": 10.0,
+        "k": 40
+      },
+      "model_path": "models/lr_k40_c10.joblib"
+    },
+    {
+      "scenario": "review_r10",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "RF",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_d5_leaf5",
+      "threshold": 0.36798536322866554,
+      "params": {
+        "k": 80,
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_d5_leaf5.joblib"
+    },
+    {
+      "scenario": "review_r10",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "cost_selected",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_d5_leaf5",
+      "threshold": 0.36798536322866554,
+      "params": {
+        "k": 80,
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_d5_leaf5.joblib"
+    },
+    {
+      "scenario": "review_r20",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "LR",
+      "selected_family": "LR",
+      "selected_candidate": "lr_k20_c10",
+      "threshold": 0.3920353957478607,
+      "params": {
+        "C": 10.0,
+        "k": 20
+      },
+      "model_path": "models/lr_k20_c10.joblib"
+    },
+    {
+      "scenario": "review_r20",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "RF",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_dNone_leaf5",
+      "threshold": 0.09013320437161658,
+      "params": {
+        "k": 80,
+        "max_depth": null,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_dNone_leaf5.joblib"
+    },
+    {
+      "scenario": "review_r20",
+      "cost_family": "review_all_alerts",
+      "selection_scope": "cost_selected",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_dNone_leaf5",
+      "threshold": 0.09013320437161658,
+      "params": {
+        "k": 80,
+        "max_depth": null,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_dNone_leaf5.joblib"
+    },
+    {
+      "scenario": "emc_r5",
+      "cost_family": "misclassification",
+      "selection_scope": "LR",
+      "selected_family": "LR",
+      "selected_candidate": "lr_k40_c1",
+      "threshold": 0.841846793143043,
+      "params": {
+        "C": 1.0,
+        "k": 40
+      },
+      "model_path": "models/lr_k40_c1.joblib"
+    },
+    {
+      "scenario": "emc_r5",
+      "cost_family": "misclassification",
+      "selection_scope": "RF",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k40_dNone_leaf5",
+      "threshold": 0.31917120880407873,
+      "params": {
+        "k": 40,
+        "max_depth": null,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k40_dNone_leaf5.joblib"
+    },
+    {
+      "scenario": "emc_r5",
+      "cost_family": "misclassification",
+      "selection_scope": "cost_selected",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k40_dNone_leaf5",
+      "threshold": 0.31917120880407873,
+      "params": {
+        "k": 40,
+        "max_depth": null,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k40_dNone_leaf5.joblib"
+    },
+    {
+      "scenario": "emc_r10",
+      "cost_family": "misclassification",
+      "selection_scope": "LR",
+      "selected_family": "LR",
+      "selected_candidate": "lr_k40_c10",
+      "threshold": 0.6238428835864602,
+      "params": {
+        "C": 10.0,
+        "k": 40
+      },
+      "model_path": "models/lr_k40_c10.joblib"
+    },
+    {
+      "scenario": "emc_r10",
+      "cost_family": "misclassification",
+      "selection_scope": "RF",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_d5_leaf5",
+      "threshold": 0.36798536322866554,
+      "params": {
+        "k": 80,
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_d5_leaf5.joblib"
+    },
+    {
+      "scenario": "emc_r10",
+      "cost_family": "misclassification",
+      "selection_scope": "cost_selected",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_d5_leaf5",
+      "threshold": 0.36798536322866554,
+      "params": {
+        "k": 80,
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_d5_leaf5.joblib"
+    },
+    {
+      "scenario": "emc_r20",
+      "cost_family": "misclassification",
+      "selection_scope": "LR",
+      "selected_family": "LR",
+      "selected_candidate": "lr_k20_c0p1",
+      "threshold": 0.306729772054077,
+      "params": {
+        "C": 0.1,
+        "k": 20
+      },
+      "model_path": "models/lr_k20_c0p1.joblib"
+    },
+    {
+      "scenario": "emc_r20",
+      "cost_family": "misclassification",
+      "selection_scope": "RF",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_dNone_leaf5",
+      "threshold": 0.09013320437161658,
+      "params": {
+        "k": 80,
+        "max_depth": null,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_dNone_leaf5.joblib"
+    },
+    {
+      "scenario": "emc_r20",
+      "cost_family": "misclassification",
+      "selection_scope": "cost_selected",
+      "selected_family": "RF",
+      "selected_candidate": "rf_k80_dNone_leaf5",
+      "threshold": 0.09013320437161658,
+      "params": {
+        "k": 80,
+        "max_depth": null,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "n_jobs": 1
+      },
+      "model_path": "models/rf_k80_dNone_leaf5.joblib"
+    }
+  ],
+  "metadata": {
+    "created_at_utc": "2026-11-23T10:12:01.772179+00:00",
+    "experiment": "cost_sensitive_classification_assumed_costs",
+    "seed": 42,
+    "outer_splits": 5,
+    "inner_splits": 3,
+    "final_selection_splits": 5,
+    "n_train": 1253,
+    "n_train_fail": 83,
+    "n_features_raw": 590,
+    "n_holdout_excluded": 314,
+    "holdout_evaluated": false,
+    "timestamp_used_as_feature": false,
+    "costs_are_assumptions": true,
+    "cost_unit": "relative_unit_not_currency",
+    "company_costs_available": false,
+    "primary_scenario": "emc_r10",
+    "decision_assumption": "Predicted Fail raises an alert; an engineer inspects and confirms before any action.",
+    "review_assumption": "Every alert is reviewed by an engineer. emc_r scenarios set TP cost to 0 (review of true alerts not charged); review_r scenarios charge it.",
+    "miss_cost_assumption": "Expected remaining cost of a missed Fail at this decision step.",
+    "minimum_recall_constraint": null,
+    "nested_runtime_seconds": 82.63207920000059,
+    "final_selection_runtime_seconds": 31.83337709999978,
+    "python_version": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "package_versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.0.3",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.8.0",
+      "matplotlib": "3.10.9",
+      "joblib": "1.5.3"
+    },
+    "candidate_grid": [
+      {
+        "candidate_id": "lr_k20_c0p1",
+        "family": "LR",
+        "params": {
+          "k": 20,
+          "C": 0.1
+        }
+      },
+      {
+        "candidate_id": "lr_k20_c1",
+        "family": "LR",
+        "params": {
+          "k": 20,
+          "C": 1.0
+        }
+      },
+      {
+        "candidate_id": "lr_k20_c10",
+        "family": "LR",
+        "params": {
+          "k": 20,
+          "C": 10.0
+        }
+      },
+      {
+        "candidate_id": "rf_k20_d5_leaf1",
+        "family": "RF",
+        "params": {
+          "k": 20,
+          "max_depth": 5,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k20_d5_leaf5",
+        "family": "RF",
+        "params": {
+          "k": 20,
+          "max_depth": 5,
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k20_dNone_leaf1",
+        "family": "RF",
+        "params": {
+          "k": 20,
+          "max_depth": null,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k20_dNone_leaf5",
+        "family": "RF",
+        "params": {
+          "k": 20,
+          "max_depth": null,
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "lr_k40_c0p1",
+        "family": "LR",
+        "params": {
+          "k": 40,
+          "C": 0.1
+        }
+      },
+      {
+        "candidate_id": "lr_k40_c1",
+        "family": "LR",
+        "params": {
+          "k": 40,
+          "C": 1.0
+        }
+      },
+      {
+        "candidate_id": "lr_k40_c10",
+        "family": "LR",
+        "params": {
+          "k": 40,
+          "C": 10.0
+        }
+      },
+      {
+        "candidate_id": "rf_k40_d5_leaf1",
+        "family": "RF",
+        "params": {
+          "k": 40,
+          "max_depth": 5,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k40_d5_leaf5",
+        "family": "RF",
+        "params": {
+          "k": 40,
+          "max_depth": 5,
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k40_dNone_leaf1",
+        "family": "RF",
+        "params": {
+          "k": 40,
+          "max_depth": null,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k40_dNone_leaf5",
+        "family": "RF",
+        "params": {
+          "k": 40,
+          "max_depth": null,
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "lr_k80_c0p1",
+        "family": "LR",
+        "params": {
+          "k": 80,
+          "C": 0.1
+        }
+      },
+      {
+        "candidate_id": "lr_k80_c1",
+        "family": "LR",
+        "params": {
+          "k": 80,
+          "C": 1.0
+        }
+      },
+      {
+        "candidate_id": "lr_k80_c10",
+        "family": "LR",
+        "params": {
+          "k": 80,
+          "C": 10.0
+        }
+      },
+      {
+        "candidate_id": "rf_k80_d5_leaf1",
+        "family": "RF",
+        "params": {
+          "k": 80,
+          "max_depth": 5,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k80_d5_leaf5",
+        "family": "RF",
+        "params": {
+          "k": 80,
+          "max_depth": 5,
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k80_dNone_leaf1",
+        "family": "RF",
+        "params": {
+          "k": 80,
+          "max_depth": null,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      },
+      {
+        "candidate_id": "rf_k80_dNone_leaf5",
+        "family": "RF",
+        "params": {
+          "k": 80,
+          "max_depth": null,
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        }
+      }
+    ],
+    "cost_scenarios": [
+      {
+        "name": "review_r5",
+        "fp_cost": 1.0,
+        "fn_cost": 5.0,
+        "tp_cost": 1.0,
+        "tn_cost": 0.0,
+        "family": "review_all_alerts"
+      },
+      {
+        "name": "review_r10",
+        "fp_cost": 1.0,
+        "fn_cost": 10.0,
+        "tp_cost": 1.0,
+        "tn_cost": 0.0,
+        "family": "review_all_alerts"
+      },
+      {
+        "name": "review_r20",
+        "fp_cost": 1.0,
+        "fn_cost": 20.0,
+        "tp_cost": 1.0,
+        "tn_cost": 0.0,
+        "family": "review_all_alerts"
+      },
+      {
+        "name": "emc_r5",
+        "fp_cost": 1.0,
+        "fn_cost": 5.0,
+        "tp_cost": 0.0,
+        "tn_cost": 0.0,
+        "family": "misclassification"
+      },
+      {
+        "name": "emc_r10",
+        "fp_cost": 1.0,
+        "fn_cost": 10.0,
+        "tp_cost": 0.0,
+        "tn_cost": 0.0,
+        "family": "misclassification"
+      },
+      {
+        "name": "emc_r20",
+        "fp_cost": 1.0,
+        "fn_cost": 20.0,
+        "tp_cost": 0.0,
+        "tn_cost": 0.0,
+        "family": "misclassification"
+      }
+    ]
+  }
+}

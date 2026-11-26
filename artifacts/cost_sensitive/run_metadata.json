@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-11-15T15:48:37.758613+00:00",
+  "created_at_utc": "2026-11-23T10:12:01.772179+00:00",
   "experiment": "cost_sensitive_classification_assumed_costs",
   "seed": 42,
   "outer_splits": 5,
@@ -15,21 +15,20 @@
   "cost_unit": "relative_unit_not_currency",
   "company_costs_available": false,
   "primary_scenario": "emc_r10",
-  "decision_assumption": "Predicted Fail is rejected directly; no reinspection.",
-  "review_assumption": "Only review_r scenarios assume reinspection of every predicted Fail.",
+  "decision_assumption": "Predicted Fail raises an alert; an engineer inspects and confirms before any action.",
+  "review_assumption": "Every alert is reviewed by an engineer. emc_r scenarios set TP cost to 0 (review of true alerts not charged); review_r scenarios charge it.",
   "miss_cost_assumption": "Expected remaining cost of a missed Fail at this decision step.",
   "minimum_recall_constraint": null,
-  "baseline_results_status": "Previously measured results, not hypothetical values.",
-  "nested_runtime_seconds": 115.21918089999963,
-  "final_selection_runtime_seconds": 47.03570050000053,
-  "python_version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "nested_runtime_seconds": 82.63207920000059,
+  "final_selection_runtime_seconds": 31.83337709999978,
+  "python_version": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
   "package_versions": {
     "numpy": "2.4.6",
-    "pandas": "3.1.0",
+    "pandas": "3.0.3",
     "scipy": "1.17.1",
-    "scikit-learn": "1.9.1",
-    "matplotlib": "3.11.1",
-    "joblib": "1.6.0"
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.9",
+    "joblib": "1.5.3"
   },
   "candidate_grid": [
     {

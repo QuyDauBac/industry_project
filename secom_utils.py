@@ -1,20 +1,18 @@
 """Hàm tiện ích dùng chung cho đồ án SECOM (Ứng dụng AI trong công nghiệp).
 
 Module này gom các hằng số và hàm dùng lại ở nhiều notebook để mọi notebook
-dùng cùng một cách nạp dữ liệu, chia train/test, đánh giá và lưu/nạp artifact.
-
-Trạng thái: BỘ KHUNG. Các hàm chưa được cài đặt (raise NotImplementedError).
-Không chứa logic xử lý dữ liệu.
+dùng cùng một cách nạp dữ liệu, chia train/test, tiền xử lý và đánh giá.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import numpy as np
     import pandas as pd
+    from sklearn.pipeline import Pipeline
 
 # ---------------------------------------------------------------- Hằng số
 SEED: int = 42
@@ -39,7 +37,7 @@ def load_secom(data_dir: Path = DATA_DIR) -> tuple["pd.DataFrame", "pd.Series", 
         Bộ ba (X, y, timestamp):
             X: DataFrame 590 cột đặc trưng (giữ NaN).
             y: Series nhãn đã đổi sang 0 (Pass) / 1 (Fail).
-            timestamp: Series thời gian của từng lô, cùng index với X.
+            timestamp: Series thời gian của từng sản phẩm, cùng index với X.
     """
     import pandas as pd
 
@@ -166,108 +164,37 @@ def confusion_counts(y_true: "np.ndarray", y_pred: "np.ndarray") -> dict[str, in
     return {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
 
 
-def bootstrap_ci(
-    y_true: "np.ndarray",
-    y_score: "np.ndarray",
-    metric_fn: Callable[[Any, Any], float],
-    n_boot: int = 1000,
-    alpha: float = 0.05,
-    seed: int = SEED,
-) -> tuple[float, float]:
-    """Khoảng tin cậy bootstrap cho một chỉ số.
+def make_preprocessing_steps(missing_threshold: float = MISSING_THRESHOLD) -> list[tuple[str, object]]:
+    """Bốn bước tiền xử lý dùng chung của đồ án, CHƯA fit.
+
+    Đây là nơi duy nhất định nghĩa chuỗi tiền xử lý. Notebook 02 dùng nó để mô tả
+    từng bước; pipeline mô hình (secom_cost_sensitive.build_pipeline) và các biến thể
+    feature engineering nối thêm bước của mình vào sau. Vì các bước chưa fit, mỗi
+    lần dùng trong cross-validation chúng được fit lại trên phần train của fold.
 
     Đầu vào:
-        y_true: nhãn thật 0/1.
-        y_score: điểm/xác suất lớp Fail (hoặc nhãn dự đoán, tuỳ `metric_fn`).
-        metric_fn: hàm nhận (y_true, y_score) và trả về một số thực.
-        n_boot: số lần lấy mẫu bootstrap.
-        alpha: mức ý nghĩa (0.05 -> khoảng tin cậy 95%).
-        seed: random seed.
+        missing_threshold: cột có tỉ lệ thiếu lớn hơn ngưỡng này bị loại.
 
     Đầu ra:
-        Cặp (cận dưới, cận trên) của khoảng tin cậy.
+        Danh sách (tên bước, transformer) theo thứ tự:
+        missing_rate → imputer (median) → constant (bỏ cột hằng) → scaler.
     """
-    raise NotImplementedError
+    from sklearn.feature_selection import VarianceThreshold
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import StandardScaler
+
+    from secom_preprocessing import MissingRateSelector
+
+    return [
+        ("missing_rate", MissingRateSelector(threshold=missing_threshold)),
+        ("imputer", SimpleImputer(strategy="median")),
+        ("constant", VarianceThreshold(threshold=0.0)),
+        ("scaler", StandardScaler()),
+    ]
 
 
-def choose_threshold(
-    y_true: "np.ndarray",
-    y_score: "np.ndarray",
-    strategy: str = "f1",
-) -> float:
-    """Chọn ngưỡng quyết định.
+def make_preprocessing_pipeline(missing_threshold: float = MISSING_THRESHOLD) -> "Pipeline":
+    """Pipeline tiền xử lý 4 bước (chưa fit), dựng từ `make_preprocessing_steps`."""
+    from sklearn.pipeline import Pipeline
 
-    Chỉ gọi với dự đoán out-of-fold của tập train, không dùng test.
-
-    Đầu vào:
-        y_true: nhãn thật 0/1 của train.
-        y_score: điểm/xác suất lớp Fail out-of-fold.
-        strategy: hiện chỉ hỗ trợ "f1" (F1 của Fail cao nhất; F1 bằng nhau thì chọn
-            ngưỡng cao hơn). Giá trị khác báo ValueError.
-
-    Đầu ra:
-        Ngưỡng được chọn (float), là một trong các giá trị điểm phân biệt của `y_score`;
-        dự đoán Fail khi `y_score >= ngưỡng`.
-    """
-    import numpy as np
-
-    if strategy != "f1":
-        raise ValueError(f"strategy '{strategy}' chưa được hỗ trợ; chỉ có 'f1'.")
-
-    y_true = np.asarray(y_true).astype(int)
-    y_score = np.asarray(y_score, dtype=float)
-
-    best_threshold = None
-    best_f1 = -1.0
-    # Duyệt ngưỡng từ thấp đến cao; dùng ">=" để khi F1 bằng nhau thì ngưỡng cao hơn thay thế
-    for threshold in np.unique(y_score):
-        y_pred = y_score >= threshold
-        tp = int(((y_true == 1) & y_pred).sum())
-        fp = int(((y_true == 0) & y_pred).sum())
-        fn = int(((y_true == 1) & ~y_pred).sum())
-        f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) > 0 else 0.0
-        if f1 >= best_f1:
-            best_f1 = f1
-            best_threshold = float(threshold)
-    return best_threshold
-
-
-def save_artifact(obj: Any, name: str, artifact_dir: Path = ARTIFACT_DIR) -> Path:
-    """Lưu một đối tượng (pipeline, model, ngưỡng, chỉ số chia, ...) bằng joblib.
-
-    Đầu vào:
-        obj: đối tượng cần lưu.
-        name: tên file (ví dụ "model_rf.joblib").
-        artifact_dir: thư mục đích (mặc định `artifacts/`).
-
-    Đầu ra:
-        Đường dẫn file đã lưu.
-    """
-    import joblib
-
-    artifact_dir = Path(artifact_dir)
-    artifact_dir.mkdir(parents=True, exist_ok=True)
-    path = artifact_dir / name
-    joblib.dump(obj, path)
-    return path
-
-
-def load_artifact(name: str, artifact_dir: Path = ARTIFACT_DIR) -> Any:
-    """Nạp lại một đối tượng đã lưu bằng `save_artifact`.
-
-    Đầu vào:
-        name: tên file trong `artifact_dir`.
-        artifact_dir: thư mục chứa artifact (mặc định `artifacts/`).
-
-    Đầu ra:
-        Đối tượng đã nạp.
-    """
-    import joblib
-
-    path = Path(artifact_dir) / name
-    if not path.exists():
-        raise FileNotFoundError(
-            f"Không thấy artifact '{name}' trong {Path(artifact_dir)}. "
-            "Hãy chạy notebook tạo ra nó trước (thứ tự 01 → 02 → 03 → 04)."
-        )
-    return joblib.load(path)
+    return Pipeline(make_preprocessing_steps(missing_threshold))
